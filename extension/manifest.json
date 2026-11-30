@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "VibeCheck",
+  "version": "1.0.0",
+  "description": "Estimate toxicity, friendliness and activity for any Bluesky user from their public posts. Runs entirely in your browser; stores nothing.",
+  "host_permissions": ["https://public.api.bsky.app/*"],
+  "action": { "default_title": "VibeCheck", "default_popup": "popup.html" },
+  "content_scripts": [{
+    "matches": ["https://bsky.app/*"],
+    "js": ["lexicons.js", "scorer.js", "analyze.js", "panel.js", "content.js"],
+    "run_at": "document_idle"
+  }]
+}

@@ -1,0 +1,68 @@
+{
+  "_about": "Single source of truth for the Python app AND the browser extension. After editing, run: python scripts/sync_extension.py. Contains slurs on purpose: a detector has to know the words it detects. Weights are starter guesses (0.5-5 severity) until tuned on hand-labeled data.",
+
+  "toxic": {
+    "kill yourself": 5, "kys": 5, "i will kill you": 5, "i'll kill you": 5,
+    "hope you die": 5, "you should die": 5, "i will hurt you": 5,
+    "i know where you live": 5, "watch your back": 4, "go die": 5,
+    "nigger": 5, "niggers": 5,
+    "piece of shit": 3.5, "subhuman": 4, "worthless": 3, "scum": 3,
+    "asshole": 3, "dumbass": 3, "brain dead": 2.5, "braindead": 2.5,
+    "fuck you": 3.5, "fuck off": 3.5, "go to hell": 3, "hate you": 3,
+    "bitch": 2.5, "bastard": 2.5, "pathetic": 2.5,
+    "idiot": 2.5, "moron": 2.5, "imbecile": 2.5, "stupid": 2, "loser": 2,
+    "shut up": 2, "stfu": 2.5, "screw you": 2.5, "disgusting": 2,
+    "dumb": 1.5, "clown": 1.5, "trash": 1.5, "garbage": 1.5, "jerk": 1.5,
+    "clueless": 1.5, "incompetent": 1.5, "liar": 1.5, "freak": 1.5,
+    "ugly": 1.5, "get lost": 1.5, "nobody asked": 1.5, "cry more": 1.5,
+    "troll": 1, "hate": 1,
+    "shit": 1, "fuck": 1, "fucking": 0.5, "damn": 0.5, "crap": 0.5
+  },
+
+  "context_dependent": {
+    "_about": "Terms whose meaning depends heavily on speaker and context (reclaimed in-group use). Without hostile context they count at half weight and are flagged. If the person viewing THEIR OWN profile self-identifies with a group in reclaimed_by, non-hostile uses count 0. Hostile context (aimed at someone, or alongside other strong insults) always counts in full.",
+    "nigga": {"weight": 3, "reclaimed_by": ["Black"]},
+    "niggas": {"weight": 3, "reclaimed_by": ["Black"]},
+    "nigguh": {"weight": 3, "reclaimed_by": ["Black"]}
+  },
+
+  "friendly": {
+    "thank you": 2, "thanks": 2, "thx": 1.5, "appreciate": 2,
+    "appreciate it": 2.5, "grateful": 2, "great point": 2.5,
+    "good point": 2, "fair point": 2, "well said": 2.5, "well done": 2.5,
+    "love this": 2, "love": 1, "congrats": 2.5, "congratulations": 2.5,
+    "welcome": 1.5, "you're welcome": 2, "happy to help": 2.5,
+    "happy for you": 2.5, "proud of you": 3, "feel better": 2,
+    "take care": 2, "good luck": 2, "you got this": 2.5,
+    "rooting for you": 2.5, "sending love": 2.5, "hugs": 2,
+    "hope you": 1.5, "awesome": 1.5, "amazing": 1.5, "great": 1,
+    "wonderful": 1.5, "beautiful": 1.5, "helpful": 1.5, "kind": 1.5,
+    "brilliant": 1.5, "glad": 1.5, "cheers": 1.5, "i agree": 1.5,
+    "agree": 1, "sorry": 1, "nice": 1, "please": 0.75,
+    "interesting": 0.75, "cool": 0.5
+  },
+
+  "negators": ["not", "no", "never", "isn't", "isnt", "aren't", "arent", "wasn't",
+    "wasnt", "weren't", "werent", "don't", "dont", "doesn't", "doesnt",
+    "didn't", "didnt", "nobody", "hardly", "ain't", "aint", "nothing",
+    "can't", "cant", "cannot", "won't", "wont"],
+  "negation_breakers": ["but", "however", "though", "although", "yet"],
+  "negation_cancel_before": ["only", "just"],
+  "negation_cancel_after": ["enough"],
+
+  "intensifiers": ["very", "really", "so", "totally", "absolutely", "completely", "such",
+    "utter", "utterly", "total", "complete", "fucking", "freaking", "super",
+    "extremely", "incredibly", "truly", "massive", "biggest"],
+  "articles": ["a", "an", "the"],
+
+  "second_person": ["you", "you're", "youre", "ur", "u", "your", "yourself", "yall",
+    "y'all", "ya", "xmentionx"],
+  "third_person": ["he", "she", "they", "him", "her", "them", "he's", "she's",
+    "they're", "hes", "shes", "guy", "people", "everyone"],
+  "first_person": ["i", "i'm", "im", "me", "myself"],
+  "inherently_targeted": ["fuck off", "shut up", "stfu", "screw you", "get lost",
+    "go to hell", "cry more", "nobody asked", "go die", "kys"],
+
+  "reporting_verbs": ["said", "says", "say", "called", "calls", "wrote", "writes",
+    "posted", "tweeted", "skeeted", "replied", "told", "yelled", "screamed"]
+}

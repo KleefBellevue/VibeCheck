@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VibeCheck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #f4efe8; --card: #fbf8f3; --ink: #1d1814; --muted: #7b6c60; --line: #e4d9cc;
+  --espresso: #3b2a21; --coffee: #6f4e37; --latte: #b08968; --cream: #e8dccb;
+  --tox: #4a3226; --tox-soft: #e6d5c6; --fr: #a5825f; --fr-soft: #efe4d4; --off: #e9e4de;
+  --btn-ink: #f4efe8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141110; --card: #1c1816; --ink: #ece4da; --muted: #a39486; --line: #2f2824;
+    --espresso: #d9c3a8; --coffee: #b8926f; --latte: #8c6b50; --cream: #3a302a;
+    --tox: #d7b38e; --tox-soft: #4a3628; --fr: #8f7259; --fr-soft: #2f2620; --off: #2a2522;
+    --btn-ink: #141110;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141110; --card: #1c1816; --ink: #ece4da; --muted: #a39486; --line: #2f2824;
+  --espresso: #d9c3a8; --coffee: #b8926f; --latte: #8c6b50; --cream: #3a302a;
+  --tox: #d7b38e; --tox-soft: #4a3628; --fr: #8f7259; --fr-soft: #2f2620; --off: #2a2522;
+  --btn-ink: #141110;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.55 Inter, system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+h1, .serif { font-family: Fraunces, Georgia, serif; font-weight: 600; }
+header { padding: 20px 24px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+header h1 { font-size: 22px; margin: 0 18px 0 0; letter-spacing: -.01em; }
+header h1 span { font: 500 12px Inter, sans-serif; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; margin-left: 6px; }
+input, button, textarea { font: inherit; color: inherit; }
+input[type=text] { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); min-width: 0; }
+input[type=text]:focus { outline: 2px solid var(--latte); outline-offset: 1px; }
+button { padding: 8px 15px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); cursor: pointer; }
+button:hover { border-color: var(--latte); }
+button.primary { background: var(--ink); color: var(--btn-ink); border-color: var(--ink); }
+button.quiet { background: transparent; color: var(--muted); }
+main { max-width: 1180px; margin: 0 auto; padding: 22px 16px 64px; }
+.users { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.chip { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); cursor: pointer; font-size: 14px; }
+.chip.active { border-color: var(--ink); background: var(--ink); color: var(--btn-ink); }
+.chip.active small { color: inherit; opacity: .7; }
+.chip small { color: var(--muted); }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 16px; margin-top: 16px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; min-width: 0; }
+.card h2 { font: 600 12px Inter, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 8px; }
+.big { font: 600 48px/1.05 Fraunces, Georgia, serif; color: var(--ink); }
+.big small { font: 400 15px Inter, sans-serif; color: var(--muted); }
+.sub { color: var(--muted); font-size: 13px; }
+.bar { position: relative; height: 6px; border-radius: 3px; background: var(--cream); margin: 14px 0; }
+.bar .range { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
+.bar .pt { position: absolute; top: -5px; width: 3px; height: 16px; border-radius: 2px; background: var(--ink); }
+.bar .prior { position: absolute; top: -3px; width: 1px; height: 12px; background: var(--muted); }
+.expl { font-size: 14px; }
+.ex { border-top: 1px solid var(--line); padding: 10px 0; font-size: 14px; }
+.ex .meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.ex .parent { color: var(--muted); font-size: 12px; border-left: 2px solid var(--line); padding-left: 8px; margin-bottom: 4px; }
+mark { border-radius: 3px; padding: 0 2px; color: inherit; }
+mark.toxic { background: var(--tox-soft); box-shadow: inset 0 -2px 0 var(--tox); }
+mark.friendly { background: var(--fr-soft); box-shadow: inset 0 -2px 0 var(--fr); }
+mark.off { background: var(--off); text-decoration: line-through; text-decoration-color: var(--muted); }
+mark.ctx { background: var(--tox-soft); box-shadow: inset 0 -2px 0 var(--latte); }
+details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-top: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tags span { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); margin: 4px 4px 0 0; }
+.note { color: var(--muted); font-size: 13px; }
+#status { color: var(--muted); font-size: 14px; }
+.chartbox { position: relative; height: 240px; }
+.scroll { max-height: 440px; overflow: auto; }
+.stat { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; gap: 12px; }
+.stat b { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 6px; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.identity { background: var(--bg); border: 1px dashed var(--line); border-radius: 10px; padding: 12px 14px; margin-top: 14px; font-size: 13px; }
+.identity label { margin-right: 14px; }
+.disclaimer { font-size: 13px; color: var(--muted); border-left: 2px solid var(--latte); padding-left: 10px; margin: 0 0 18px; }
+@media (max-width: 520px) { header h1 { width: 100%; } header input[type=text] { flex: 1; } .big { font-size: 40px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>VibeCheck</h1>
+  <input id="handle" type="text" placeholder="Bluesky handle, e.g. jay.bsky.team" size="28">
+  <button class="primary" id="fetchBtn">Analyze</button>
+  <button id="demoBtn">Load demo users</button>
+  <span id="status"></span>
+</header>
+<main>
+  <p class="disclaimer">Scores estimate language patterns in public posts. They are not judgments of character, and a word list cannot read sarcasm, in-jokes, or new slang.</p>
+  <div class="users" id="users"></div>
+  <div id="profile"><p class="note">Analyze a Bluesky handle or load the demo users to begin.</p></div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>Try the scorer on a sentence</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <input id="tryText" type="text" style="flex:1;min-width:220px" value="you're not an idiot, but that take was SO stupid">
+      <button id="tryBtn">Score</button>
+    </div>
+    <div id="tryOut" style="margin-top:12px"></div>
+  </div>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
+let current = null, charts = [], groups = [];
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...opts });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.detail || r.statusText);
+  return j;
+}
+const status = t => $('#status').textContent = t || '';
+const fmtDate = s => new Date(s).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+
+function highlight(text, matches) {
+  const ms = [...matches].sort((a, b) => a.start - b.start);
+  let out = '', i = 0;
+  for (const m of ms) {
+    if (m.start < i) continue;
+    out += esc(text.slice(i, m.start));
+    const cls = m.weight === 0 ? 'off' : m.context_dependent ? 'ctx' : m.category;
+    const why = [m.category, m.target && `aimed at: ${m.target}`, m.intensified && 'intensified',
+                 ...(m.notes || []), `weight ${m.base} → ${+m.weight.toFixed(2)}`].filter(Boolean).join(' · ');
+    out += `<mark class="${cls}" title="${esc(why)}">${esc(text.slice(m.start, m.end))}</mark>`;
+    i = m.end;
+  }
+  return out + esc(text.slice(i));
+}
+
+function exampleHtml(e) {
+  return `<div class="ex">
+    ${e.parent_text ? `<div class="parent">replying to ${e.parent_author ? '@' + esc(e.parent_author) : ''}: ${esc(e.parent_text.slice(0, 160))}${e.parent_text.length > 160 ? '…' : ''}</div>` : ''}
+    ${highlight(e.text, e.matches)}
+    <div class="meta">intensity ${e.value}/100 · ${fmtDate(e.created_at)} · ${e.is_reply ? 'reply' : 'post'}${e.context_flag ? ' · ' + e.context_flag : ''}</div></div>`;
+}
+
+function rateCard(title, s, unit) {
+  return `<div class="card">
+    <h2>${title}</h2>
+    <div class="big">${Math.round(s.score)}<small>% of posts ${unit}</small></div>
+    <div class="sub">90% credible range ${s.low}–${s.high}% · observed ${s.k} of ${s.n}</div>
+    <div class="bar" title="Shaded: 90% credible range. Thin tick: population average (${s.prior}%).">
+      <div class="range" style="left:${s.low}%;width:${Math.max(s.high - s.low, .8)}%;background:var(--latte)"></div>
+      <div class="prior" style="left:${s.prior}%"></div>
+      <div class="pt" style="left:calc(${s.score}% - 1.5px)"></div>
+    </div>
+    <div class="expl">${esc(s.explanation)}</div>
+    ${s.examples.length ? `<details open><summary>Posts that drove this</summary>${s.examples.map(exampleHtml).join('')}</details>` : ''}
+  </div>`;
+}
+
+function activityCard(a) {
+  if (!a.n) return `<div class="card"><h2>Activity</h2><p class="note">${esc(a.summary)}</p></div>`;
+  const row = (k, v) => `<div class="stat"><span>${k}</span><b>${v}</b></div>`;
+  return `<div class="card">
+    <h2>Activity</h2>
+    <div class="big">${a.posts_per_week}<small> posts / week</small></div>
+    <div class="sub" style="margin-bottom:10px">Statistics only, not a score</div>
+    ${row('Weeks active', `${a.active_weeks} of ${a.total_weeks}`)}
+    ${row('Longest silence', `${a.longest_gap_days} days`)}
+    ${row('Median gap between posts', `${a.median_gap_hours} h`)}
+    ${row('Usual hour', `${String(a.peak_hour).padStart(2, '0')}:00`)}
+    ${row('Range', `${fmtDate(a.first_post)} – ${fmtDate(a.last_post)}`)}
+    <p class="note" style="margin:10px 0 0">Times shown in ${esc(a.timezone)}.</p>
+  </div>`;
+}
+
+async function loadUsers(select) {
+  const us = await api('/api/users');
+  $('#users').innerHTML = us.map(u => `<span class="chip ${u.handle === current ? 'active' : ''}" data-h="${esc(u.handle)}">
+    ${esc(u.display_name || u.handle)} <small>${u.n_posts}${u.source === 'demo' ? ' · demo' : ''}</small></span>`).join('');
+  document.querySelectorAll('.chip').forEach(c => c.onclick = () => showProfile(c.dataset.h));
+  if (select) showProfile(select);
+}
+
+async function showProfile(handle) {
+  current = handle;
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.h === handle));
+  status('Scoring…');
+  const p = await api(`/api/users/${encodeURIComponent(handle)}/profile?tz=${encodeURIComponent(TZ)}`);
+  status('');
+  charts.forEach(c => c.destroy()); charts = [];
+  const u = p.user, a = p.activity;
+  $('#profile').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+      <div><div class="serif" style="font-size:26px">${esc(u.display_name || u.handle)}</div>
+        <div class="note">@${esc(u.handle)} · ${p.n_posts} posts analyzed · ${u.followers != null ? u.followers.toLocaleString() : "?"} followers · ${u.follows != null ? u.follows.toLocaleString() : "?"} following</div></div>
+      <button class="quiet" id="delBtn">Delete this data</button>
+    </div>
+    <div class="grid3">
+      ${rateCard('Toxicity', p.toxicity, 'hostile')}
+      ${rateCard('Friendliness', p.friendliness, 'friendly')}
+      ${activityCard(a)}
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>Weekly trend</h2><div class="chartbox"><canvas id="trend"></canvas></div>
+        <div class="legend"><span><i style="background:var(--tox)"></i>% hostile posts</span><span><i style="background:var(--fr)"></i>% friendly posts</span></div></div>
+      <div class="card"><h2>Posts by hour of day</h2><div class="chartbox"><canvas id="hours"></canvas></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>Breakdown</h2>
+        <table><tr><th>Group</th><th class="num">Posts</th><th class="num">Hostile</th><th class="num">Friendly</th></tr>
+        ${p.breakdown.map(b => `<tr><td>${b.group}</td><td class="num">${b.posts}</td><td class="num">${b.hostile_pct}%</td><td class="num">${b.friendly_pct}%</td></tr>`).join('')}</table>
+        <p class="note">Population average used as the prior: ${Math.round(p.prior.toxicity * 100)}% hostile, ${Math.round(p.prior.friendliness * 100)}% friendly (${esc(p.prior.source)}).</p>
+        <div class="identity">
+          <div style="margin-bottom:6px"><b>Self-identification</b> <span class="note">(optional, only for your own profile, never inferred)</span></div>
+          <div class="note" style="margin-bottom:8px">Some terms are reclaimed within a community. If this is your account and you belong to that community, non-hostile uses won't count against you. Hostile uses always count.</div>
+          ${groups.map(g => `<label><input type="checkbox" class="idbox" value="${esc(g)}" ${p.self_identity.includes(g) ? 'checked' : ''}> ${esc(g)}</label>`).join('')}
+        </div></div>
+      <div class="card"><h2>Everything that was analyzed</h2>
+        <p class="note" style="margin-top:0">Every post we read, with its highlights and intensity. Hover a highlight to see why it counted.</p>
+        <details id="allDetails"><summary>Show all ${p.n_posts} posts</summary><div class="scroll" id="allPosts">Loading…</div></details></div>
+    </div>`;
+
+  $('#delBtn').onclick = async () => {
+    if (!confirm(`Delete all stored data for @${handle}? This cannot be undone.`)) return;
+    await api(`/api/users/${encodeURIComponent(handle)}`, { method: 'DELETE' });
+    current = null; $('#profile').innerHTML = '<p class="note">Data deleted.</p>'; loadUsers();
+  };
+  document.querySelectorAll('.idbox').forEach(b => b.onchange = async () => {
+    const sel = [...document.querySelectorAll('.idbox:checked')].map(x => x.value);
+    await api(`/api/users/${encodeURIComponent(handle)}/identity`, { method: 'PUT', body: JSON.stringify({ groups: sel }) });
+    showProfile(handle);
+  });
+  $('#allDetails').addEventListener('toggle', loadAllPosts, { once: true });
+
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  Chart.defaults.color = css('--muted'); Chart.defaults.borderColor = css('--line');
+  Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
+  const tip = { backgroundColor: css('--ink'), titleColor: css('--bg'), bodyColor: css('--bg') };
+  charts.push(new Chart($('#trend'), { type: 'line', data: {
+      labels: p.trend.map(t => fmtDate(t.week)),
+      datasets: [
+        { label: '% hostile', data: p.trend.map(t => t.hostile_pct), borderColor: css('--tox'), backgroundColor: css('--tox'), tension: .25, pointRadius: 0, borderWidth: 2 },
+        { label: '% friendly', data: p.trend.map(t => t.friendly_pct), borderColor: css('--fr'), backgroundColor: css('--fr'), tension: .25, pointRadius: 0, borderWidth: 2, borderDash: [5, 4] }]},
+    options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+      scales: { y: { min: 0, max: 100, ticks: { callback: v => v + '%' } }, x: { grid: { display: false }, ticks: { maxTicksLimit: 7 } } },
+      plugins: { legend: { display: false }, tooltip: { ...tip, callbacks: { afterBody: c => `${p.trend[c[0].dataIndex].posts} posts that week` } } } } }));
+  charts.push(new Chart($('#hours'), { type: 'bar', data: {
+      labels: [...Array(24).keys()].map(h => String(h).padStart(2, '0')),
+      datasets: [{ label: 'Posts', data: a.by_hour || [], backgroundColor: css('--coffee'), borderRadius: 3 }]},
+    options: { maintainAspectRatio: false, scales: { x: { grid: { display: false } } }, plugins: { legend: { display: false }, tooltip: tip } } }));
+}
+
+async function loadAllPosts() {
+  const ps = await api(`/api/users/${encodeURIComponent(current)}/posts`);
+  $('#allPosts').innerHTML = `<table><tr><th>Date</th><th>Post</th><th class="num">Hostile</th><th class="num">Friendly</th></tr>
+    ${ps.slice().reverse().map(p => `<tr><td class="note">${fmtDate(p.created_at)}${p.is_reply ? '<br>reply' : ''}</td>
+      <td>${p.parent_text ? `<div class="note">↳ ${esc(p.parent_text.slice(0, 100))}</div>` : ''}${highlight(p.text, p.score.matches)}</td>
+      <td class="num">${p.score.hostile ? 'yes' : '·'}</td><td class="num">${p.score.friendly ? 'yes' : '·'}</td></tr>`).join('')}</table>`;
+}
+
+$('#fetchBtn').onclick = async () => {
+  const h = $('#handle').value.trim().replace(/^@/, '');
+  if (!h) return;
+  status(`Fetching @${h} from Bluesky…`);
+  try { const r = await api('/api/ingest', { method: 'POST', body: JSON.stringify({ handle: h }) });
+        status(`Fetched ${r.posts_fetched} posts.`); await loadUsers(r.handle); }
+  catch (e) { status('Error: ' + e.message); }
+};
+$('#handle').onkeydown = e => { if (e.key === 'Enter') $('#fetchBtn').click(); };
+$('#demoBtn').onclick = async () => { status('Loading demo…'); const r = await api('/api/demo', { method: 'POST' }); status(''); loadUsers(r.loaded[0]); };
+$('#tryBtn').onclick = async () => {
+  const text = $('#tryText').value;
+  const s = await api('/api/score', { method: 'POST', body: JSON.stringify({ text }) });
+  $('#tryOut').innerHTML = `<div style="font-size:17px">${highlight(text, s.matches)}</div>
+    <div class="note" style="margin-top:4px">${s.hostile ? '<b>Hostile</b>' : 'Not hostile'} (weight ${+s.toxic_weight.toFixed(2)}, threshold 2) ·
+      ${s.friendly ? '<b>Friendly</b>' : 'Not friendly'} (weight ${+s.friendly_weight.toFixed(2)})${s.context_flag ? ' · ' + s.context_flag : ''}</div>
+    <div class="tags">${s.matches.map(m => `<span>${esc(m.term)}: ${m.base} → ${+m.weight.toFixed(2)}${m.target ? ' · at ' + m.target : ''}${m.intensified ? ' · intensified' : ''}${(m.notes || []).map(n => ' · ' + esc(n)).join('')}</span>`).join('')}</div>`;
+};
+$('#tryText').onkeydown = e => { if (e.key === 'Enter') $('#tryBtn').click(); };
+api('/api/reclaim-groups').then(g => groups = g).finally(() =>
+  loadUsers().then(() => { const c = document.querySelector('.chip'); if (c) showProfile(c.dataset.h); }));
+</script>
+</body>
+</html>

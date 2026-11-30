@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; width: 400px; min-height: 120px; background: #f4efe8; color: #1d1814; font: 14px Inter, system-ui, "Segoe UI", sans-serif; }
+  @media (prefers-color-scheme: dark) { body { background: #141110; color: #ece4da; } input { background: #1c1816 !important; border-color: #2f2824 !important; } button { background: #ece4da !important; color: #141110 !important; } }
+  form { display: flex; gap: 6px; padding: 14px 16px 0; }
+  input { flex: 1; padding: 7px 10px; border: 1px solid #e4d9cc; border-radius: 8px; background: #fbf8f3; color: inherit; font: inherit; }
+  button { padding: 7px 14px; border: 0; border-radius: 8px; background: #1d1814; color: #f4efe8; font: inherit; cursor: pointer; }
+  h1 { font: 600 16px Georgia, serif; margin: 14px 16px 0; }
+</style>
+</head>
+<body>
+  <h1>VibeCheck</h1>
+  <form id="f"><input id="h" placeholder="any Bluesky handle" autofocus><button>Score</button></form>
+  <div id="out"></div>
+  <script src="lexicons.js"></script>
+  <script src="scorer.js"></script>
+  <script src="analyze.js"></script>
+  <script src="panel.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
